@@ -962,11 +962,16 @@ function DeliveryPanel({ client, current, prev, weightDeltaPrev, weightDeltaPrev
     setAssigningBlock(true)
     await supabase.from('client_training_assignments').update({ active: false }).eq('id', training.id)
     const today = new Date().toISOString().split('T')[0]
+    // Anchors this new block's own progress to the client's current overall week count, so
+    // "is this block complete" is judged relative to when IT started, not the client's whole
+    // history — otherwise a client already many weeks in immediately shows the brand-new block
+    // as complete too, since their overall week count already exceeds the new block's length.
     await supabase.from('client_training_assignments').insert({
       client_id: client.id,
       program_id: nextBlockId,
       active: true,
       start_date: today,
+      start_personal_week: deliveryPersonalWeek,
     })
     const { data: newAsgn } = await supabase
       .from('client_training_assignments')
@@ -1696,10 +1701,17 @@ function DeliveryPanel({ client, current, prev, weightDeltaPrev, weightDeltaPrev
               // early/late a few times, or the training block was assigned on a different date than
               // the meal plan — "week 2 of the plan" showing as "week 1 of the block" for the exact
               // same client, same week, right next to each other on this same screen.
+              //
+              // Measured relative to start_personal_week (what deliveryPersonalWeek was when THIS
+              // block was assigned — see assignNextBlock), not the raw count, so a block's own
+              // progress always starts back at week 1 when a new one is assigned, even for a client
+              // already many weeks into their overall coaching. Older rows with no baseline fall
+              // back to the previous behaviour.
               const blockTotal = training.training_programs?.weeks_total ?? 12
-              const currentWeek = Math.min(deliveryPersonalWeek, blockTotal)
+              const weeksIntoBlock = deliveryPersonalWeek - (training.start_personal_week ?? 1) + 1
+              const currentWeek = Math.min(Math.max(1, weeksIntoBlock), blockTotal)
               const weeksLeft = Math.max(0, blockTotal - currentWeek + 1)
-              const isComplete = deliveryPersonalWeek > blockTotal
+              const isComplete = weeksIntoBlock > blockTotal
               return (
                 <div className="space-y-2">
                   <div className={`flex items-center gap-3 p-3 rounded-xl ${isComplete ? 'bg-amber-50 dark:bg-amber-900/10 border border-amber-300 dark:border-amber-700' : 'bg-blue-50 dark:bg-blue-900/10'}`}>
