@@ -4174,17 +4174,25 @@ function TrainingTab({ client, coachId, onSaved }) {
     setPrograms(progs || [])
     setAssignment(asgn || null)
 
-    if (asgn?.program_id) {
-      const { data: exSessions } = await supabase
-        .from('training_sessions')
-        .select('session_exercises(name)')
-        .eq('program_id', asgn.program_id)
-      setLiftOptions([...new Set(
-        (exSessions || []).flatMap(s => (s.session_exercises || []).map(e => e.name)).filter(Boolean)
-      )].sort())
-    } else {
-      setLiftOptions([])
-    }
+    // Exercises from the shared training block, plus any this client has of their own via
+    // "Customize just for this client" (a day broken off into its own workout, living in
+    // workout_exercises rather than the block's own session_exercises) — without this second
+    // source, a lift the coach only just added through that per-client customization could never
+    // be picked here at all.
+    const [{ data: exSessions }, { data: customItems }] = await Promise.all([
+      asgn?.program_id
+        ? supabase.from('training_sessions').select('session_exercises(name)').eq('program_id', asgn.program_id)
+        : Promise.resolve({ data: [] }),
+      supabase.from('client_schedule_items').select('workout_id').eq('client_id', client.id).eq('item_type', 'workout').not('workout_id', 'is', null),
+    ])
+    const customWorkoutIds = [...new Set((customItems || []).map(i => i.workout_id).filter(Boolean))]
+    const { data: customExercises } = customWorkoutIds.length > 0
+      ? await supabase.from('workout_exercises').select('name').in('workout_id', customWorkoutIds)
+      : { data: [] }
+    setLiftOptions([...new Set([
+      ...(exSessions || []).flatMap(s => (s.session_exercises || []).map(e => e.name)),
+      ...(customExercises || []).map(e => e.name),
+    ].filter(Boolean))].sort())
 
     setLoading(false)
   }
