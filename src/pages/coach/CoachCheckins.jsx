@@ -1746,8 +1746,10 @@ function DeliveryPanel({ client, current, prev, weightDeltaPrev, weightDeltaPrev
                           onChange={e => setNextBlockId(e.target.value)}
                         >
                           <option value="">Select programme…</option>
-                          {allPrograms.filter(p => p.id !== training.program_id).map(p => (
-                            <option key={p.id} value={p.id}>{p.name}</option>
+                          {allPrograms.map(p => (
+                            <option key={p.id} value={p.id}>
+                              {p.id === training.program_id ? `${p.name} (same block — restart)` : p.name}
+                            </option>
                           ))}
                         </select>
                         <button
