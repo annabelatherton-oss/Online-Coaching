@@ -976,16 +976,12 @@ const ClientWeeklyPlan = forwardRef(function ClientWeeklyPlan({ clientId, coachI
                                       <span className="w-5" />
                                     </div>
                                   )}
-                                  <datalist id="cwp-exercise-list">
-                                    {exerciseLibrary.map(e => <option key={e.id} value={e.name} />)}
-                                  </datalist>
                                   {exercises.map((ex, idx) => (
                                     <div key={ex.id || ex._key || idx} className="flex gap-2 items-center">
                                       <input
                                         className="flex-1 input py-1 text-xs"
                                         placeholder="Exercise name"
-                                        list="cwp-exercise-list"
-                                        value={ex.name}
+                                        value={ex.name || ''}
                                         onChange={e => updateExercise(item.workout_id, idx, 'name', e.target.value)}
                                       />
                                       <select
