@@ -978,12 +978,20 @@ const ClientWeeklyPlan = forwardRef(function ClientWeeklyPlan({ clientId, coachI
                                   )}
                                   {exercises.map((ex, idx) => (
                                     <div key={ex.id || ex._key || idx} className="flex gap-2 items-center">
-                                      <input
+                                      <select
                                         className="flex-1 input py-1 text-xs"
-                                        placeholder="Exercise name"
                                         value={ex.name || ''}
                                         onChange={e => updateExercise(item.workout_id, idx, 'name', e.target.value)}
-                                      />
+                                      >
+                                        <option value="">Select exercise…</option>
+                                        {/* Keeps whatever's already set selectable even if it's not in the
+                                            library (e.g. a one-off name typed before this was a dropdown) —
+                                            otherwise picking it here would silently blank it out. */}
+                                        {ex.name && !exerciseLibrary.some(l => l.name === ex.name) && (
+                                          <option value={ex.name}>{ex.name}</option>
+                                        )}
+                                        {exerciseLibrary.map(l => <option key={l.id} value={l.name}>{l.name}</option>)}
+                                      </select>
                                       <select
                                         className="input py-1 text-xs w-20"
                                         value={ex.equipment ?? ''}
