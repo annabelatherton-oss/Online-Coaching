@@ -181,6 +181,7 @@ const ClientWeeklyPlan = forwardRef(function ClientWeeklyPlan({ clientId, coachI
         const day = DAYS.find(d => s.name === d || s.name.startsWith(d + ' ') || s.name.startsWith(d + '—'))
         if (day) {
           byDay[day] = {
+            name: s.name || null,
             workout_id: s.workout_id || null,
             exercises: (s.session_exercises || []).sort((a, b) => a.order_index - b.order_index),
           }
@@ -385,11 +386,13 @@ const ClientWeeklyPlan = forwardRef(function ClientWeeklyPlan({ clientId, coachI
   // day only: it copies today's exercises into a brand-new workout (owned by the coach but never
   // referenced anywhere else) and points this one client's schedule item at it, which is exactly
   // the same "workout_id-linked, independently editable" shape the non-block days already use —
-  // so it opens straight into the same editable form afterwards.
+  // so it opens straight into the same editable form afterwards. Named the same as the block's own
+  // session for that day (not flagged as a one-off custom copy), so it reads the same as any other
+  // workout everywhere its name shows — the coach's own Workout Library included.
   async function customizeForClient(item, progDay) {
     const { data: newWorkout, error } = await supabase
       .from('workouts')
-      .insert({ coach_id: coachId, name: `${item.day_of_week} (custom for this client)` })
+      .insert({ coach_id: coachId, name: progDay.name || item.custom_label || item.day_of_week })
       .select('id')
       .single()
     if (error || !newWorkout) return
