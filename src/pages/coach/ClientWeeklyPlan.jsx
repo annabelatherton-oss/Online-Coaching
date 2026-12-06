@@ -977,9 +977,13 @@ const ClientWeeklyPlan = forwardRef(function ClientWeeklyPlan({ clientId, coachI
                                     </div>
                                   )}
                                   {exercises.map((ex, idx) => (
-                                    <div key={ex.id || ex._key || idx} className="flex gap-2 items-center">
+                                    <div key={ex.id || ex._key || idx} className="flex flex-wrap gap-2 items-center">
+                                      {/* Full width of its own line on a narrow phone — rather than
+                                          squeezed down to a sliver by the fixed-width fields below,
+                                          which made it effectively unusable — and shares the row
+                                          normally once there's enough space (sm and up). */}
                                       <select
-                                        className="flex-1 input py-1 text-xs"
+                                        className="w-full sm:flex-1 sm:w-auto min-w-0 input py-1 text-xs"
                                         value={ex.name || ''}
                                         onChange={e => updateExercise(item.workout_id, idx, 'name', e.target.value)}
                                       >
