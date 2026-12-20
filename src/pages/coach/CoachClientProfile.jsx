@@ -195,7 +195,7 @@ async function fetchConfiguredLiftNames(clientId, client) {
     trainingLifts = (prog?.top_lifts || []).filter(l => l?.name)
   }
   const clientLifts = (client?.top_lifts || []).filter(l => l?.name)
-  return (trainingLifts.length > 0 ? trainingLifts : clientLifts).map(l => l.name)
+  return (clientLifts.length > 0 ? clientLifts : trainingLifts).map(l => l.name)
 }
 
 // ── DailyPlanTab ─────────────────────────────────────────────────────────────

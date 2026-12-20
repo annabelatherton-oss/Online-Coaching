@@ -418,7 +418,8 @@ export default function ClientCheckin() {
         trainingLifts = (prog?.top_lifts || []).filter(l => l?.name)
       }
       const clientLifts = (clientRow.top_lifts || []).filter(l => l?.name)
-      const lifts = trainingLifts.length > 0 ? trainingLifts : clientLifts
+      // Client-level override takes priority; fall back to the block's defaults.
+      const lifts = clientLifts.length > 0 ? clientLifts : trainingLifts
       setTopLifts(lifts)
 
 
